@@ -358,7 +358,7 @@ div.node.node-troubled:not(.load-red) { border-color: var(--amber); }
 .fig-guide.tone-good { stroke: var(--mint); } .fig-guide.tone-warn { stroke: var(--amber); } .fig-guide.tone-bad { stroke: var(--red); }
 .fig-band { fill: var(--tint-warn); }
 .fig-zone { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.fig-edge { stroke: var(--border-subtle); stroke-width: 3; stroke-linecap: round; transition: stroke var(--state); }
+.fig-edge { stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round; transition: stroke var(--state); }
 .fig-edge-on { stroke: var(--blue); stroke-width: 5; }
 /* ---------- Paper canvas, legend, player ---------- */
 .iso-grid {
