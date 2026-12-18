@@ -35,8 +35,11 @@ function pickFate(tick: TickResult, yOf: (id: NodeId) => number): { targetY: num
   return { targetY: yOf('db'), dropped: false };
 }
 
-function cssColor(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+/** Read from the canvas itself, so the colours follow the surface it sits on (the paper diagram). */
+function cssColor(element: Element, name: string): string {
+  const value = getComputedStyle(element).getPropertyValue(name).trim();
+  if (value === '') throw new Error(`CSS custom property ${name} is not defined`);
+  return value;
 }
 
 export function RequestFlow({ stations, height, tick, maxRps, playing }: Props) {
@@ -54,7 +57,7 @@ export function RequestFlow({ stations, height, tick, maxRps, playing }: Props) 
     canvas.width = RAIL_WIDTH * scale;
     canvas.height = height * scale;
     context.scale(scale, scale);
-    const colors = { ok: cssColor('--mint'), dropped: cssColor('--red'), rail: cssColor('--border-subtle') };
+    const colors = { ok: cssColor(canvas, '--flow-request'), dropped: cssColor(canvas, '--red'), rail: cssColor(canvas, '--border-strong') };
 
     const dots: Dot[] = [];
     let spawnDebt = 0;

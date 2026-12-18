@@ -247,8 +247,8 @@ src/ui/
   topic tile) and unlocks the card in the Codex, which is grouped by subject.
 - **Data-described diagrams:** lesson diagrams are data (`states` of nodes and edges on a
   grid, see `src/content/lesson.ts`) drawn by one renderer, `figures/StateDiagramView`.
-  A diagram with several states gets a scenario switcher. This is what makes adding a
-  lesson a content-only change.
+  A diagram with several states is played as a step-through lesson (section 7). This is
+  what makes adding a lesson a content-only change.
 
 ## 6. What was implemented, and what was not
 
@@ -264,3 +264,99 @@ Not implemented or different from the plan:
 - The run screen announces incidents to screen readers; it does not announce the final result
   (the review screen's verdict is a status region instead).
 - No screen-reader or real-device testing was done; checks were automated browser runs only.
+
+## 7. Diagram canvas: "Paper" (isometric 3D)
+
+Every diagram — the learning figures, the lesson players and the level's architecture
+diagram — is drawn on a light, isometric "paper" board, while the rest of the app stays
+Night Shift. The diagram is the hero (rule 3 of section 1), so it gets its own surface.
+
+### 7.1 Palette
+
+`.paper` (in `tokens.css`) re-scopes the existing tokens, so components inside a diagram
+need no colour rules of their own. Ratios against the canvas (`#F3EEE3`) / a white block face:
+
+| Token on paper | Hex | Use | Contrast (canvas / face) |
+|---|---|---|---|
+| `text` | `#2A2732` | Labels | 12.7 / 14.6 |
+| `text-muted` | `#5E5850` | Sub-labels, captions | 6.1 / 7.0 |
+| `mint` | `#1C7547` | Healthy, response traffic | 4.9 / 5.7 |
+| `blue` | `#2A5CB0` | Selection, write / event traffic | 5.6 / 6.5 |
+| `amber` | `#8A5900` | Warning, cache miss / slow | 5.2 / 6.0 |
+| `orange` | `#A84C0C` | 90–100 % load | 4.9 / 5.7 |
+| `red` | `#B02F27` | Failure, failed request | 5.5 / 6.4 |
+| `violet` | `#7140AD` | Abusive traffic | 6.0 / 6.9 |
+| `border-strong` | `#857B6B` | Outlines, tappable boundaries | 3.6 / 4.2 |
+| `flow-request` | `#D9690B` | The request dot (graphic only, never text) | 3.0 / 3.5 |
+
+Block fills are pastel tints (`tint-good #D5F0DD`, `tint-bad #F8D7D3`, `tint-warn #FAEAC0`,
+`tint-info #D8E5FA`, `tint-abuse #E9DDF8`); every text colour above stays ≥ 4.5:1 on them.
+Diagram type is monospace (`ui-monospace` stack): it reads as "engineering drawing" and keeps
+numbers aligned. The type tokens are restated inside `.paper` because a `var()` in a custom
+property is resolved where it is declared.
+
+### 7.2 Shapes (`src/ui/figures/kit.tsx`)
+
+| Shape | Drawing | Means |
+|---|---|---|
+| `Box` | Isometric block: front face, lit top face, shaded side face | A service or process |
+| `Cyl` | Cylinder with a lit lid | A data store |
+| `People` | Small pastel figures on a raised platform | Users or clients |
+| Tile | Floor tile under each shape, outlined in the shape's tone | Status at a glance |
+| Muted tone | Dashed wireframe block, no faces or tile | Not built yet / to be designed |
+
+Depth is a fixed offset (`DEPTH_X = 6`, `DEPTH_Y = -4` units), so shapes keep the layout
+coordinates every figure was written with: making the kit 3D changed no figure.
+
+### 7.3 Traffic dots and the legend
+
+Every arrow carries a dot travelling along it (SVG `animateMotion`, no JavaScript per frame).
+The arrow's tone picks the kind of traffic; the legend under the canvas lists only the kinds
+on screen.
+
+| Arrow tone | Dot | Legend |
+|---|---|---|
+| plain / muted | orange | request |
+| good | green | response |
+| warn | amber | cache miss / slow |
+| info | blue | write / event |
+| abuse | violet | abuse |
+| bad | red | failed request |
+
+Dashed arrows (background or optional traffic) move 1.7× slower. In the level diagram the
+request rail uses the same orange; a dropped request still turns red where it is lost.
+
+### 7.4 The canvas and the lesson player
+
+- **Canvas bar:** legend, replay (restarts dots and the step's entrance), pause/play
+  (pauses SMIL and CSS animations) and full screen. Full screen is a fixed overlay owned by
+  the figure (`FigureShell`), so a lab's controls come with it; Escape closes it. It is not
+  the Fullscreen API, which iPhone Safari does not offer for ordinary elements.
+- **Lesson player** (`StateDiagramView`, any data diagram): optional headline stat cards, an
+  optional collapsible "Requirements" card, the canvas, the readout, and an "In this lesson"
+  stepper — numbered chips (done = green, current = dark), "Step n of N: name", Back / Next.
+  The canvas is sized for the tallest step and shorter steps are centred, so the buttons
+  never jump.
+- **Tap a component** to highlight it and everything it shares an arrow with (others dim to
+  22 %); the readout adds what it receives from and sends to. Components are buttons:
+  Tab to reach, Enter or Space to select.
+- Components enter one by one (60 ms stagger) when a step opens, and lift 2 px on hover.
+- A request/reply pair of edges (A→B and B→A) is drawn as two parallel arrows.
+- The requirements card sits above the canvas, not in its corner as in the original mock:
+  on a phone-width canvas there is no free corner, and it covered components.
+
+### 7.5 Reduced motion and accessibility
+
+With `prefers-reduced-motion`, arrows carry no dots, the legend and replay/pause buttons are
+hidden, and the global rule removes entrance and hover motion. Each canvas keeps its
+text alternative (`role="img"` with the current readout), and the readout is a polite live
+region.
+
+### 7.6 Where this departs from section 1
+
+- Section 1 says "no gradients or shadows": paper blocks use flat light/shade overlays for
+  their faces and stat cards have a 3 px solid edge. Both are confined to `.paper`.
+- Orange is a status colour in Night Shift (90–100 % load); on paper the brighter
+  `flow-request` orange also marks ordinary requests. It is only ever a moving dot or a legend
+  swatch, next to the word "request".
+

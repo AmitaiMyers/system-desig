@@ -185,17 +185,7 @@ describe('Learn tracks', () => {
       expect(question.options[question.answerIndex]).toBeDefined();
       expect(new Set(question.options).size).toBe(question.options.length);
     }
-    for (const section of topic.sections) {
-      expect(section.paragraphs.length).toBeGreaterThan(0);
-      if (section.figure === null || typeof section.figure === 'string') continue;
-      for (const state of section.figure.states) {
-        const ids = state.nodes.map((n) => n.id);
-        expect(new Set(ids).size, `duplicate node ids in "${state.name}"`).toBe(ids.length);
-        for (const node of state.nodes) expect(node.col + node.span, `node "${node.id}" leaves the grid in "${state.name}"`).toBeLessThanOrEqual(state.cols);
-        for (const edge of state.edges) expect(ids, `edge ${edge.from}→${edge.to} in "${state.name}"`).toEqual(expect.arrayContaining([edge.from, edge.to]));
-        const cells = state.nodes.flatMap((n) => Array.from({ length: n.span }, (_, i) => `${n.col + i},${n.row}`));
-        expect(new Set(cells).size, `overlapping nodes in "${state.name}"`).toBe(cells.length);
-      }
-    }
+    // Diagrams are checked in diagrams.test.ts.
+    for (const section of topic.sections) expect(section.paragraphs.length).toBeGreaterThan(0);
   });
 });

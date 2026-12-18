@@ -111,7 +111,7 @@ export function Diagram({ nodes, mode }: { nodes: DiagramNode[]; mode: DiagramMo
   }, [rows.length, showFlow]);
 
   return (
-    <div className={showFlow ? 'diagram diagram-flow' : 'diagram'} ref={containerRef}>
+    <div className={showFlow ? 'diagram diagram-flow paper iso-grid' : 'diagram paper iso-grid'} ref={containerRef}>
       {mode.kind === 'run' && showFlow && layout.stations.length > 0 && (
         <RequestFlow stations={layout.stations} height={layout.height} tick={mode.tick} maxRps={mode.maxRps} playing={mode.playing} />
       )}

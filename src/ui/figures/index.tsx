@@ -4,6 +4,7 @@ import type { FigureId, StateDiagram } from '../../content/types';
 import { CapLab, EvolveLab, FailoverLab, LatencyCurveLab, NPlusOneLab, ScaleOutLab, ShardsLab } from './labsScaling';
 import { DecayLab, InvertedIndexLab } from './labsDesigns';
 import { AbrLab, BacklogLab, CacheLab, CdnLab, EgressCostLab, EstimatorLab, LruLab, NinesLab, RegionsLab } from './labsSystems';
+import { FigureShell } from './canvas';
 import { StateDiagramView } from './StateDiagramView';
 import { BlastRadiusFigure, CrawlerFigure, DenormalizeFigure, InterviewFlowFigure, ObjectStorageFigure, QueueFigure, ReplicationFigure, ReservationFigure, UploadPipelineFigure, UrlShortenerFigure } from './static';
 
@@ -47,10 +48,9 @@ export function Figure({ id }: { id: FigureId }) {
   const entry = FIGURES[id];
   const Body = entry.render;
   return (
-    <figure className="figure">
-      {entry.interactive && <figcaption className="figure-badge">Interactive — try the controls</figcaption>}
+    <FigureShell badge={entry.interactive ? 'Interactive — try the controls' : null}>
       <Body />
-    </figure>
+    </FigureShell>
   );
 }
 

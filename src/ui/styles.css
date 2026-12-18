@@ -110,6 +110,12 @@ b, strong { font-weight: 700; }
 .diagram { position: relative; }
 .diagram-flow { padding-left: 28px; }
 .flow { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* On paper the diagram is a beige isometric board and every component is a raised block. */
+.diagram.paper { padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); }
+.diagram.paper.diagram-flow { padding-left: calc(28px + var(--space-2)); }
+.diagram.paper .lane::before { border-left-color: var(--border-strong); }
+.diagram.paper .node-on, .diagram.paper .node-tappable { box-shadow: 4px 5px 0 -1px #d6cab2; }
+.diagram.paper .node-off { background: rgba(255, 255, 255, 0.45); }
 .diagram-list { display: flex; flex-direction: column; gap: var(--space-3); }
 .users { display: flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--text-muted); font: var(--type-label); }
 .users strong { color: var(--text); font-variant-numeric: tabular-nums; }
@@ -295,20 +301,48 @@ div.node.node-troubled:not(.load-red) { border-color: var(--amber); }
 .fig { display: block; width: 100%; height: auto; }
 .fig-label { font: 600 11px var(--font); fill: var(--text); }
 .fig-sub { font: 400 9px var(--font); fill: var(--text-muted); }
-.fig-shape rect, .fig-shape path { fill: var(--bg-raised); stroke: var(--border-strong); stroke-width: 1.5; transition: fill var(--state), stroke var(--state); }
-.fig-shape.tone-good rect, .fig-shape.tone-good path { fill: var(--tint-good); stroke: var(--mint); }
-.fig-shape.tone-bad rect, .fig-shape.tone-bad path { fill: var(--tint-bad); stroke: var(--red); }
-.fig-shape.tone-warn rect, .fig-shape.tone-warn path { fill: var(--tint-warn); stroke: var(--amber); }
-.fig-shape.tone-info rect, .fig-shape.tone-info path { fill: var(--tint-info); stroke: var(--blue); }
-.fig-shape.tone-muted rect, .fig-shape.tone-muted path { fill: none; stroke: var(--border-subtle); stroke-dasharray: 4 3; }
+/* Isometric shapes: every face shares the tone's fill; light and shade overlays make the 3D. */
+.fig-shape .face { fill: var(--bg-raised); stroke: var(--border-strong); stroke-width: 1.2; stroke-linejoin: round; transition: fill var(--state), stroke var(--state); }
+.fig-shape .shade-top { fill: #fff; opacity: 0.5; pointer-events: none; }
+.fig-shape .shade-side { fill: #000; opacity: 0.13; pointer-events: none; }
+.fig-tile { fill: #000; fill-opacity: 0.06; stroke: none; }
+.fig-shape.tone-good .face { fill: var(--tint-good); stroke: var(--mint); }
+.fig-shape.tone-bad .face { fill: var(--tint-bad); stroke: var(--red); }
+.fig-shape.tone-warn .face { fill: var(--tint-warn); stroke: var(--amber); }
+.fig-shape.tone-info .face { fill: var(--tint-info); stroke: var(--blue); }
+.fig-shape.tone-abuse .face { fill: var(--tint-abuse); stroke: var(--violet); }
+.fig-shape.tone-good .fig-tile { fill: var(--tint-good); fill-opacity: 0.7; stroke: var(--mint); stroke-width: 1; }
+.fig-shape.tone-bad .fig-tile { fill: var(--tint-bad); fill-opacity: 0.7; stroke: var(--red); stroke-width: 1; }
+.fig-shape.tone-warn .fig-tile { fill: var(--tint-warn); fill-opacity: 0.7; stroke: var(--amber); stroke-width: 1; }
+.fig-shape.tone-info .fig-tile { fill: var(--tint-info); fill-opacity: 0.7; stroke: var(--blue); stroke-width: 1; }
+.fig-shape.tone-abuse .fig-tile { fill: var(--tint-abuse); fill-opacity: 0.7; stroke: var(--violet); stroke-width: 1; }
+/* Muted = not built yet / to be designed: a dashed wireframe block. */
+.fig-shape.tone-muted .face { fill: none; stroke: var(--border-strong); stroke-dasharray: 4 3; }
+.fig-shape.tone-muted .shade-top, .fig-shape.tone-muted .shade-side, .fig-shape.tone-muted .fig-tile { display: none; }
 .fig-shape.tone-muted .fig-label { fill: var(--text-muted); }
+.fig-person path, .fig-person circle { stroke: var(--text); stroke-width: 0.7; }
+.person-0 path, .person-0 circle { fill: #f4a6a0; }
+.person-1 path, .person-1 circle { fill: #9cc9f0; }
+.person-2 path, .person-2 circle { fill: #f6cf7a; }
+.person-3 path, .person-3 circle { fill: #a8dcb5; }
+.person-4 path, .person-4 circle { fill: #c9b3ee; }
 .fig-arrow line { stroke-width: 1.5; }
-.fig-arrow.tone-muted line { stroke: var(--border-strong); } .fig-arrow.tone-muted polygon { fill: var(--border-strong); }
+.fig-arrow.tone-muted line, .fig-arrow.tone-plain line { stroke: var(--border-strong); } .fig-arrow.tone-muted polygon, .fig-arrow.tone-plain polygon { fill: var(--border-strong); }
 .fig-arrow.tone-good line { stroke: var(--mint); } .fig-arrow.tone-good polygon { fill: var(--mint); }
 .fig-arrow.tone-bad line { stroke: var(--red); } .fig-arrow.tone-bad polygon { fill: var(--red); }
 .fig-arrow.tone-warn line { stroke: var(--amber); } .fig-arrow.tone-warn polygon { fill: var(--amber); }
 .fig-arrow.tone-info line { stroke: var(--blue); } .fig-arrow.tone-info polygon { fill: var(--blue); }
-.tone-text-plain { fill: var(--text); } .tone-text-good { fill: var(--mint); } .tone-text-bad { fill: var(--red); } .tone-text-warn { fill: var(--amber); } .tone-text-info { fill: var(--blue); }
+.fig-arrow.tone-abuse line { stroke: var(--violet); } .fig-arrow.tone-abuse polygon { fill: var(--violet); }
+.fig-arrow-label { paint-order: stroke; stroke: var(--bg-base); stroke-width: 3px; stroke-linejoin: round; }
+/* Traffic dots. Colour = kind of traffic; the legend under the canvas names the ones present. */
+.fig-dot { stroke: #fff; stroke-width: 1; }
+.flow-request { fill: var(--flow-request); background: var(--flow-request); }
+.flow-response { fill: var(--mint); background: var(--mint); }
+.flow-miss { fill: var(--amber); background: var(--amber); }
+.flow-event { fill: var(--blue); background: var(--blue); }
+.flow-abuse { fill: var(--violet); background: var(--violet); }
+.flow-failed { fill: var(--red); background: var(--red); }
+.tone-text-plain { fill: var(--text); } .tone-text-good { fill: var(--mint); } .tone-text-bad { fill: var(--red); } .tone-text-warn { fill: var(--amber); } .tone-text-info { fill: var(--blue); } .tone-text-abuse { fill: var(--violet); } .tone-text-muted { fill: var(--text-muted); }
 .fig-track { fill: var(--bg-raised); }
 .fig-fill { transition: width var(--state), fill var(--state); }
 .fig-fill.tone-good, .fig-mini.tone-good, .fig-point.tone-good { fill: var(--mint); }
@@ -326,6 +360,58 @@ div.node.node-troubled:not(.load-red) { border-color: var(--amber); }
 .fig-zone { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .fig-edge { stroke: var(--border-subtle); stroke-width: 3; stroke-linecap: round; transition: stroke var(--state); }
 .fig-edge-on { stroke: var(--blue); stroke-width: 5; }
+/* ---------- Paper canvas, legend, player ---------- */
+.iso-grid {
+  background-color: var(--bg-base);
+  background-image:
+    repeating-linear-gradient(30deg, var(--grid) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(150deg, var(--grid) 0 1px, transparent 1px 18px);
+}
+.figure.paper { background: var(--bg-surface); border-color: var(--border-subtle); }
+.figure-expanded { position: fixed; inset: 0; z-index: 50; border-radius: 0; overflow-y: auto; padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), calc(50vw - 480px)) var(--space-6); }
+body.no-scroll { overflow: hidden; }
+/* Keep the stepper on screen: the drawing shrinks to fit instead of growing with the width. */
+.figure-expanded .fig { max-height: 58vh; }
+.fig-canvas { position: relative; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); overflow: hidden; }
+.fig-canvas .fig { padding: var(--space-2) 0; }
+.fig-paused * { animation-play-state: paused !important; }
+.canvas-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font: var(--type-caption); color: var(--text-muted); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px var(--border-subtle); }
+.canvas-actions { display: flex; gap: var(--space-1); margin-left: auto; }
+.canvas-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--bg-raised); border: 1.5px solid var(--border-strong); transition: transform var(--press), background var(--state); }
+.canvas-btn:active { transform: scale(0.94); }
+.canvas-btn[aria-pressed='true'] { background: var(--tint-info); border-color: var(--blue); }
+/* Components of a stepped diagram: tappable, they lift on hover and enter one by one. */
+.fig-node { cursor: pointer; animation: fig-enter var(--enter) both; transition: opacity var(--state); }
+.fig-node .fig-shape { transition: transform var(--press); }
+@media (hover: hover) { .fig-node:hover .fig-shape { transform: translateY(-2px); } }
+.fig-node:focus-visible { outline: none; }
+.fig-node:focus-visible .face, .fig-node-on .face { stroke: var(--blue); stroke-width: 2; }
+.fig-node-on .fig-shape { transform: translateY(-3px); }
+.fig-dim { opacity: 0.22; }
+.fig-edge-group { transition: opacity var(--state); }
+@keyframes fig-enter { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+.lab-focus { display: block; margin-top: var(--space-1); color: var(--blue); }
+.stat-cards { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--space-2); }
+.stat-card { background: var(--bg-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); box-shadow: 0 3px 0 var(--border-subtle); }
+.stat-card dt { font: var(--type-overline); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-value { margin: 2px 0 0; font: var(--type-metric); font-variant-numeric: tabular-nums; animation: reveal var(--enter); }
+.requirements { background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-control); box-shadow: 0 3px 0 var(--border-subtle); font: var(--type-caption); }
+.requirements summary { font: var(--type-label); padding: var(--space-1) var(--space-3); min-height: 36px; display: flex; align-items: center; cursor: pointer; }
+.requirements[open] summary { border-bottom: 1px solid var(--border-subtle); margin-bottom: var(--space-2); }
+.requirements ul { list-style: disc; padding: 0 var(--space-3) var(--space-2) calc(var(--space-3) + 14px); display: flex; flex-direction: column; gap: 2px; }
+.lesson { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); }
+.lesson-overline { font: var(--type-overline); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.lesson-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.lesson-chip { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: var(--type-label); background: var(--bg-raised); border: 1.5px solid var(--border-strong); font-variant-numeric: tabular-nums; transition: background var(--state), color var(--state), transform var(--press); }
+.lesson-chip:active { transform: scale(0.94); }
+.lesson-chip-done { background: var(--tint-good); border-color: var(--mint); }
+.lesson-chip-on { background: var(--text); border-color: var(--text); color: var(--bg-raised); }
+.lesson-title { font: var(--type-label); font-weight: 400; }
+.lesson-nav { display: flex; gap: var(--space-2); }
+.lesson-nav .btn { flex: 1; justify-content: center; }
 .fig-tables { display: flex; flex-direction: column; gap: var(--space-2); overflow-x: auto; }
 .fig-table-row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
 .fig-caption { font: var(--type-label); }

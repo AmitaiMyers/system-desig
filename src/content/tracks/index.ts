@@ -12,11 +12,12 @@ import { MONITORING_LESSONS } from './monitoring';
 import { POSTGRESQL_LESSONS } from './postgresql';
 import { PYTORCH_LESSONS } from './pytorch';
 import { REDIS_LESSONS } from './redis';
+import { WALKTHROUGH_LESSONS } from './walkthroughs';
 
 const topicsOf = (lessons: Lesson[]): Topic[] => lessons.map((l) => l.topic);
 
 export const TRACKS: Track[] = [
-  { id: 'system-design', title: 'System design', summary: 'Scaling, data, caching, delivery, resilience, distributed systems and the interview itself.', topics: [...SYSTEM_DESIGN_TOPICS, ...topicsOf(DISTRIBUTED_LESSONS)] },
+  { id: 'system-design', title: 'System design', summary: 'Scaling, data, caching, delivery, resilience, distributed systems and the interview itself.', topics: [...SYSTEM_DESIGN_TOPICS, ...topicsOf(WALKTHROUGH_LESSONS), ...topicsOf(DISTRIBUTED_LESSONS)] },
   { id: 'aws', title: 'AWS', summary: 'The building blocks a backend engineer uses most: networking, compute, storage, identity and messaging.', topics: topicsOf(AWS_LESSONS) },
   { id: 'microservices', title: 'Microservices', summary: 'Boundaries, communication, data ownership and staying up when a dependency does not.', topics: topicsOf(MICROSERVICES_LESSONS) },
   { id: 'kubernetes', title: 'Kubernetes', summary: 'How the control loop keeps your containers running, reachable, configured and scaled.', topics: topicsOf(KUBERNETES_LESSONS) },
@@ -30,5 +31,5 @@ export const TRACKS: Track[] = [
 export const TOPICS: Topic[] = TRACKS.flatMap((track) => track.topics);
 
 export const LESSON_CARDS: ConceptCard[] = [
-  DISTRIBUTED_LESSONS, AWS_LESSONS, MICROSERVICES_LESSONS, KUBERNETES_LESSONS, POSTGRESQL_LESSONS, REDIS_LESSONS, KAFKA_LESSONS, PYTORCH_LESSONS, MONITORING_LESSONS,
+  WALKTHROUGH_LESSONS, DISTRIBUTED_LESSONS, AWS_LESSONS, MICROSERVICES_LESSONS, KUBERNETES_LESSONS, POSTGRESQL_LESSONS, REDIS_LESSONS, KAFKA_LESSONS, PYTORCH_LESSONS, MONITORING_LESSONS,
 ].flatMap((lessons) => lessons.map((l) => l.card));

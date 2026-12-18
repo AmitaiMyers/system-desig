@@ -15,7 +15,12 @@ run a simulated day of traffic through it, and watch what breaks.
   Kubernetes, PostgreSQL, Redis, Kafka, PyTorch and Monitoring (Prometheus, Grafana, Datadog).
   Every topic is built around a diagram, most of them interactive, and has a concept card.
   The lesson-style topics end in a short scored quiz that earns stars and unlocks the card.
-- **Codex:** 84 concept cards grouped by subject; each links to its full explanation.
+- **Codex:** 85 concept cards grouped by subject; each links to its full explanation.
+- **Isometric 3D diagrams:** every diagram is drawn on a light isometric board — services as
+  3D blocks, stores as cylinders, users on a platform — with moving dots that show the kind
+  of traffic on each arrow (request, response, cache miss, write/event, abuse, failure),
+  replay / pause / full-screen controls, and tap-a-component highlighting. Data-described
+  diagrams play as step-through lessons, including a 12-step "Design a URL shortener" walkthrough.
 
 ## Run it
 
@@ -44,7 +49,9 @@ tests/         Engine unit tests and balance tests (every level must fail as giv
 ```
 
 Adding a lesson is a content change too: add a `lesson({...})` entry to a file in
-`src/content/tracks/` (text, diagram states, card and quiz in one place).
+`src/content/tracks/` (text, diagram states, card and quiz in one place). The project skill
+`.claude/skills/iso-lesson` explains the diagram rules (grid, tones and traffic dots, walkthrough
+steps with stats); `tests/diagrams.test.ts` checks every diagram.
 
 Adding a level is a content change: add an entry in `src/content/campaign.ts` (or
 `cases.ts`) and a reference solution in `tests/levels.test.ts`.

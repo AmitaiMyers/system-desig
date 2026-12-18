@@ -86,14 +86,20 @@ export type ConceptCard = {
   source: string;
 };
 
-export type FigureTone = 'plain' | 'good' | 'bad' | 'warn' | 'info' | 'muted';
+/**
+ * Colour role of a shape or arrow. On an arrow it also names the kind of traffic its moving dot
+ * carries (see FLOW_OF_TONE in ui/figures/kit.tsx): plain/muted = request, good = response,
+ * warn = slow or cache miss, info = write or event, abuse = abusive traffic, bad = failed.
+ */
+export type FigureTone = 'plain' | 'good' | 'bad' | 'warn' | 'info' | 'muted' | 'abuse';
 
 /** A node of a data-described diagram, placed on a grid (column and row are zero-based). */
 export type DiagramNodeSpec = {
   id: string;
   label: string;
   sub: string | null;
-  shape: 'box' | 'store';
+  /** box = isometric block (a service), store = cylinder (data), people = a platform of users. */
+  shape: 'box' | 'store' | 'people';
   tone: FigureTone;
   col: number;
   row: number;
@@ -103,11 +109,21 @@ export type DiagramNodeSpec = {
 
 export type DiagramEdgeSpec = { from: string; to: string; label: string | null; tone: FigureTone; dashed: boolean };
 
-/** One scenario of a diagram: what is drawn, and one sentence saying what it means. */
-export type DiagramState = { name: string; readout: string; cols: number; nodes: DiagramNodeSpec[]; edges: DiagramEdgeSpec[] };
+/** A headline number shown above the canvas ("Redirect time: ~10 ms"). */
+export type DiagramStat = { label: string; value: string };
 
-/** A diagram described as data. With several states the reader can switch between scenarios. */
-export type StateDiagram = { states: DiagramState[] };
+/**
+ * One step of a diagram: what is drawn, one sentence saying what it means, and optional headline
+ * numbers. When a diagram has stats, every step lists the same labels in the same order.
+ */
+export type DiagramState = { name: string; readout: string; cols: number; nodes: DiagramNodeSpec[]; edges: DiagramEdgeSpec[]; stats: DiagramStat[] };
+
+/** A diagram described as data. With several states the reader steps through them like a lesson. */
+export type StateDiagram = {
+  states: DiagramState[];
+  /** Shown in a "Requirements" card in the canvas corner; empty for none. */
+  requirements: string[];
+};
 
 export type TrackId = 'system-design' | 'aws' | 'microservices' | 'kubernetes' | 'postgresql' | 'redis' | 'kafka' | 'pytorch' | 'monitoring';
 
